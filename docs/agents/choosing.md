@@ -28,6 +28,7 @@ description: Which mesh, method, resolution class and example config fit a reque
 | NEMO's ORCA grid, whole | `m16_orca` | `"fesom3"` | `orca2_whole.toml`, `orca1_whole.toml`, `orca025_whole.toml` |
 | ORCA up to a latitude or a line, a meshom mesh beyond | `m16_orca` | `"fesom3"` | `orca1_40n_arctic10.toml`, `orca025_arctic45.toml`, `orca025_arctic45_v3.toml` |
 | ORCA with a finer ORCA inside (around the fold, or a box) | `m16_orca` | `"fesom3"` | `orca025_arctic_v4.toml`, `orca025_arctic_v5.toml`, `orca025_gs_nest.toml` |
+| a cap-and-petals mesh (1/4 deg Mercator band, 1/12 deg north of the ladder, quad cap over the Arctic; CPS025, CPC025) | `python -m meshom.cappetal` | FESOM3 | `cap_petals_shift_mb.toml` and the other five ([`cap-petals.md`](cap-petals.md)) |
 | a finer patch in one strait, bay, coastal strip or current of a finished mesh | `python -m meshom.insert` | the run's | `inserts.toml`, `inserts_gulf_stream.toml` ([`inserts.md`](inserts.md)) |
 | a quick look at a method on a coarse globe | `m14_blocks`, `m02_linf_frontal` | `"fesom-c"` | `global_150km_m14.toml`, `global_150km_m02.toml` |
 | a regional FESOM-C mesh with open boundaries | not built | | [`regional.md`](regional.md) |

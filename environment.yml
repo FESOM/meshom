@@ -17,6 +17,7 @@ dependencies:
   - pyshp          # coastline shapefiles (meshom.coast)
   - tomli-w        # writes configs (meshom.config.dumps)
   - netcdf4        # bathymetry grids such as GEBCO (meshom.bathymetry, [bathymetry] source)
+  - pillow         # the land raster of the cap-and-petals lattice (meshom.cappetal.cap)
   # jigsaw: NOT in this env. The reference baseline ref_jigsaw (meshom/methods/ref_jigsaw.py) runs the `jigsaw`
   # executable of the separate env `meshom-jigsaw` (conda-forge jigsaw 0.9.14 + jigsawpy 0.3.3)
   - pip:

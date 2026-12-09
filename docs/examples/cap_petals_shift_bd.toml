@@ -1,0 +1,84 @@
+# Cap-and-petals mesh «Shift» (CPS025), variant BD: FESOM3, quads with one ladder of triangles per join, 1/4 deg
+# Mercator band south of the ladder, 1/12 deg band, collar and cap north of it; CORE2 levels.
+# Docs: docs/methods/cap_and_petals.md; rebuild, data and run times: the cap-petals topic of AGENTS.md.
+#
+#   python -m meshom.cappetal lattice docs/examples/cap_petals_shift_bd.toml   # lattice, GSHHS cover
+#   python -m meshom.cappetal build docs/examples/cap_petals_shift_bd.toml OUT_DIR   # FESOM3 folder
+name = "cap_petals_shift_bd"
+about = """
+Cap-and-petals mesh «Shift» (CPS025), variant BD: a square cap of Lambert cells centred at 83.2 N 2 W (the Nordic
+Seas, the Labrador Sea and the Canadian Archipelago inside), its collar's row 0 on two arcs of band rows over the
+Atlantic (46 N) and the Pacific (56 N); band 1440 columns (1/4 deg Mercator) from 79 S, ladders of triangles (k = 3)
+to 4320 columns. Wet mask from the GSHHS f coastline, one-cell passages widened, tails, fjords and one-cell strips
+removed, named openings and closures; Gibraltar and Bab el Mandeb as channels of the host lattice; the Dardanelles,
+the Sea of Marmara and the Bosphorus as one two-lane insert block, the boa (meshom.cappetal.straits.boa), at its
+deep depth target; eleven strait sills on the CORE2 levels; node depth from GEBCO 2024, smoothed.
+"""
+
+[data]
+gebco = "/path/to/GEBCO_2024.nc"           # the GEBCO 2024 grid (netCDF, variable elevation)
+gshhs_dir = "/path/to/GSHHS_shp"           # GSHHG shapefiles: f/GSHHS_f_L1.shp, L5 and i/GSHHS_i_L1.shp, L5, L6
+cache_dir = "/path/to/cache/cap_petals_shift"   # the lattice, its grids, the land raster and the GSHHS cover
+lattice_file = ""                          # a lattice file to use (empty: the lattice step's file in cache_dir)
+
+[lattice]
+layout = "shift"                   # basin join: a shifted square cap, row 0 on arcs over water
+n_cols = [720, 1440, 4320]         # the smoothing stages (band columns), each warm-started from the one before
+max_iter = [4000, 4000, 3000]      # L-BFGS iterations per smoothing pass at most, per stage
+chunks = [1, 4, 16]                # the joint kernel's chunks per stage (1: serial); the result depends on them
+blas_threads = 4                   # OpenBLAS threads of the lattice step; the job needs at least this many CPUs
+size_weight = 3.0                  # the size term's weight next to the shape term
+wet_weight = 10.0                  # land cushion: wet cells weigh this much, land 1
+wet_blur_km = 50.0                 # land cushion: the wet set dilated by 2 x this, then blurred by this
+south_lat = -79.0                  # the band's south row (the Ross and Weddell Seas whole)
+lon0 = -128.0                      # band column 0
+centre = [-2.0, 83.2]              # the cap's centre (lon, lat)
+half_sides_deg = [24.5, 24.5]      # angular distance from the centre to the mid-sides
+corners = [[-158.0, 61.0], [-63.0, 52.0], [15.0, 49.0], [98.0, 57.0]]   # the cap is turned to these corners
+band_top_lat = 46.0210918980631    # the band lattice row nearest 46 N (the Atlantic arc's row)
+lattice_top_lat = 60.0             # the band lattice's anchor row (Mercator rows counted from it)
+arcs = [[-72.0, 1.0], [133.5, 237.0]]   # row 0 on band columns: the Atlantic and the Pacific arc (lon east)
+# row 0 between the arcs (over land): smoothstep through these (lon, lat); 56.03226661023023 = the row nearest 56 N
+row0_knots = [[-96.0, 46.0210918980631], [10.0, 46.0210918980631], [18.0, 47.2], [28.0, 48.0], [100.0, 48.0],
+              [132.0, 56.03226661023023], [240.0, 56.03226661023023]]
+corner_guard_km = 165.0            # the free cap corners kept this far from the GSHHS coast
+# per arc (its western end): the ladder's coarse row (last below lat_lo) and fine row (first above lat_hi)
+ladders = [[-72.0, 42.0, 45.921091898063096], [133.5, 52.0, 55.93226661023023]]
+
+[clean]
+openings = "openings_shift.json"            # named openings (meshom/data/cappetal), in the order applied
+# named closures: the cells with the centre in the polygon made land and frozen (never opened again)
+[[clean.closures]]
+name = "Oresund (Drogden sill)"
+polygon = [[12.40, 55.56], [13.05, 55.56], [13.05, 55.70], [12.40, 55.70]]
+
+[[clean.closures]]
+name = "Strait of Magellan (First Narrows)"
+polygon = [[-69.99, -52.95], [-69.50, -52.95], [-69.50, -52.28], [-69.99, -52.28]]
+
+[[clean.closures]]
+name = "St. Lawrence (estuary head below Quebec)"
+polygon = [[-70.90, 46.95], [-70.50, 46.95], [-70.50, 47.092], [-70.90, 47.092]]
+
+# kept cells with the centre in a polygon are protected from the fjord rule
+[[clean.fjord_keep]]
+name = "St. Lawrence (estuary strip down to the cut)"
+polygon = [[-70.75, 47.14], [-70.22, 47.14], [-69.58, 47.83], [-70.12, 47.83]]
+
+[straits]
+channels = ["gibraltar", "bab_el_mandeb"]   # channels of the host lattice (meshom.cappetal.straits.channel)
+insert = "boa"                              # the Black Sea straits: "boa" (one block) or "basin"
+block_depth = "deep"                        # the boa's depth target: "deep" or "shallow"
+sills = ["Lombok", "Mona", "Windward", "Florida", "Otranto", "Makassar (Labani)", "Mindoro", "Bonifacio",
+         "Belle Isle", "Bab el Mandeb", "Hormuz"]   # strait sills on the levels (meshom.cappetal.straits.sill)
+
+[depth]
+levels = "core2"                            # FESOM3 levels (meshom.bathymetry.levels)
+# boxes [lon_min, lon_max, lat_min, lat_max] the coastal depth smoothing leaves out
+[[depth.coast_smooth_keep]]
+name = "Tsugaru"
+box = [139.6, 141.9, 40.9, 42.0]
+
+[[depth.coast_smooth_keep]]
+name = "Sunda"
+box = [105.0, 106.5, -6.9, -5.4]

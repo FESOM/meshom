@@ -74,6 +74,7 @@ water is one connected component, every strait record has `ok` true and the form
 | [`docs/agents/triangles.md`](docs/agents/triangles.md) | you build a triangle mesh (FESOM2, or triangles for FESOM3) with `m15_tri` |
 | [`docs/agents/mixed.md`](docs/agents/mixed.md) | you build a mixed quad-dominant FESOM3 mesh (`m14_blocks_rep`) or place blocks by hand |
 | [`docs/agents/orca.md`](docs/agents/orca.md) | the request names ORCA or NEMO: whole ORCA grids, ORCA joined to a refined region, nested ORCA |
+| [`docs/agents/cap-petals.md`](docs/agents/cap-petals.md) | the request names cap-and-petals, CPS025 or CPC025: rebuild the six meshes with a quad cap over the Arctic and a Mercator band, from their configs |
 | [`docs/agents/regional.md`](docs/agents/regional.md) | the request is a regional mesh with open boundaries (FESOM-C): what works and what does not |
 | [`docs/agents/resolution.md`](docs/agents/resolution.md) | you set or change the size function h: layers, zones, gradient limit, scale, size tolerance |
 | [`docs/agents/coast-straits.md`](docs/agents/coast-straits.md) | you choose the coast data and treatment, small islands, straits and narrow passages, water connectivity |

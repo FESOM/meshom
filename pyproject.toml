@@ -19,7 +19,7 @@ meshom = "meshom.cli:main"
 include = ["meshom*"]
 
 [tool.setuptools.package-data]
-meshom = ["data/*.json"]
+meshom = ["data/*.json", "data/cappetal/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

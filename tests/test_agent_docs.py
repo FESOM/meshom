@@ -29,7 +29,7 @@ REPO_PATH = re.compile(r"(?<![\w./-])((?:docs|meshom|scripts|tests|ui)/[\w./-]*)
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 MODULE = re.compile(r"(?<![\w./])meshom(?:\.[A-Za-z_]\w*)+")
 METHOD = re.compile(r"(?<![\w/])(m\d\d_[a-z][a-z0-9_]*[a-z0-9]|ref_jigsaw(?:_[a-z]+)?)(?![\w*])")
-DECISION = re.compile(r"\b([BCGMORSZ]\d{1,3})\b")
+DECISION = re.compile(r"\b([BCGKMORSZ]\d{1,3})\b")
 PROSE_KEY = re.compile(r"`(\[\[?[\w.]+\]\]?) (\w+)`")
 
 
@@ -79,6 +79,16 @@ def allowed_keys(section: str, kind: str | None) -> set:
     return {f.name for f in fields(SECTIONS[section])} | ({"from"} if section == "[size]" else set())
 
 
+def cappetal_keys() -> dict:
+    """The tables and keys of the cap-and-petals configs (meshom.cappetal, docs/examples/cap_petals_*.toml)."""
+    out = {}
+    for f in (ROOT / "docs" / "examples").glob("cap_petals_*.toml"):
+        for sec, tab in tomllib.loads(text(f)).items():
+            if isinstance(tab, dict):
+                out.setdefault(f"[{sec}]", set()).update(tab)
+    return out
+
+
 def test_topics_have_front_matter():
     assert len(TOPICS) >= 10
     for p in TOPICS:
@@ -124,6 +134,10 @@ def test_named_example_configs_parse():
         d = tomllib.loads(text(f))
         if "mesh" in d:
             config.load(f)
+        elif "lattice" in d:                            # a cap-and-petals config (meshom.cappetal)
+            from meshom.cappetal import config as cp_config
+            from meshom.cappetal import lattice
+            lattice.stage_specs(cp_config.load(f)["lattice"], log=lambda s: None)
         else:
             assert d.get("inserts"), n
             for i, x in enumerate(d["inserts"]):
@@ -139,7 +153,8 @@ def test_config_keys_exist():
         for section, kind, rest in lines:
             keys = re.findall(r"`(\w+)`", rest)
             assert keys, (p.name, section)
-            bad += [f"{p.name}: {section} {kind or ''} {k}" for k in keys if k not in allowed_keys(section, kind)]
+            ok = cappetal_keys()[section] if p.stem == "cap-petals" else allowed_keys(section, kind)
+            bad += [f"{p.name}: {section} {kind or ''} {k}" for k in keys if k not in ok]
         for section, key in PROSE_KEY.findall(text(p)):
             if section in SECTIONS or section == "[gates]":
                 if key not in allowed_keys(section, None):

@@ -1,0 +1,66 @@
+# Cap-and-petals mesh «Centre» (CPC025), variant BD: FESOM3, quads with one ladder of triangles per join, 1/4 deg
+# Mercator band south of the ladder, 1/12 deg band, collar and cap north of it; CORE2 levels.
+# Docs: docs/methods/cap_and_petals.md; rebuild, data and run times: the cap-petals topic of AGENTS.md.
+#
+#   python -m meshom.cappetal lattice docs/examples/cap_petals_centre_bd.toml   # lattice, GSHHS cover
+#   python -m meshom.cappetal build docs/examples/cap_petals_centre_bd.toml OUT_DIR   # FESOM3 folder
+name = "cap_petals_centre_bd"
+about = """
+Cap-and-petals mesh «Centre» (CPC025), variant BD: a square cap of Lambert cells centred on the pole, corners at 65
+N on 128 W + 90 k, the band's top row at 60 N; band 1440 columns (1/4 deg Mercator) from 79 S, ladders of triangles
+(k = 3) to 4320 columns. Wet mask from the GSHHS f coastline, one-cell passages widened, tails, fjords and one-cell
+strips removed, named openings and closures; Gibraltar and Bab el Mandeb as channels of the host lattice; the
+Dardanelles, the Sea of Marmara and the Bosphorus as one two-lane insert block, the boa
+(meshom.cappetal.straits.boa), at its deep depth target; eleven strait sills on the CORE2 levels; node depth from
+GEBCO 2024, smoothed.
+"""
+
+[data]
+gebco = "/path/to/GEBCO_2024.nc"           # the GEBCO 2024 grid (netCDF, variable elevation)
+gshhs_dir = "/path/to/GSHHS_shp"           # GSHHG shapefiles: f/GSHHS_f_L1.shp, L5 and i/GSHHS_i_L1.shp, L5, L6
+cache_dir = "/path/to/cache/cap_petals_centre"   # the lattice, its grids, the land raster and the GSHHS cover
+lattice_file = ""                          # a lattice file to use (empty: the lattice step's file in cache_dir)
+
+[lattice]
+layout = "centre"                  # ring join: a pole-centred square cap, row 0 = the band's top row
+n_cols = [720, 1440, 4320]         # the smoothing stages (band columns), each warm-started from the one before
+max_iter = [4000, 4000, 3000]      # L-BFGS iterations per smoothing pass at most, per stage
+chunks = [1, 16, 16]               # the joint kernel's chunks per stage (1: serial); the result depends on them
+blas_threads = 4                   # OpenBLAS threads of the lattice step; the job needs at least this many CPUs
+size_weight = 3.0                  # the size term's weight next to the shape term
+wet_weight = 10.0                  # land cushion: wet cells weigh this much, land 1
+wet_blur_km = 50.0                 # land cushion: the wet set dilated by 2 x this, then blurred by this
+south_lat = -79.0                  # the band's south row (the Ross and Weddell Seas whole)
+corner_lat = 65.0                  # the cap's corners: at this latitude ...
+corner_lon = -128.0                # ... on this meridian + 90 k
+band_top_lat = 60.0                # the band's top row = the collar's row 0
+ladder_lats = [56.0, 59.9]         # the ladder: coarse row last below the first, fine row first above the second
+
+[clean]
+openings = "openings_centre.json"            # named openings (meshom/data/cappetal), in the order applied
+# named closures: the cells with the centre in the polygon made land and frozen (never opened again)
+[[clean.closures]]
+name = "Oresund (Drogden sill)"
+polygon = [[12.40, 55.56], [13.05, 55.56], [13.05, 55.70], [12.40, 55.70]]
+
+[[clean.closures]]
+name = "Strait of Magellan (First Narrows)"
+polygon = [[-69.99, -52.95], [-69.50, -52.95], [-69.50, -52.28], [-69.99, -52.28]]
+
+[straits]
+channels = ["gibraltar", "bab_el_mandeb"]   # channels of the host lattice (meshom.cappetal.straits.channel)
+insert = "boa"                              # the Black Sea straits: "boa" (one block) or "basin"
+block_depth = "deep"                        # the boa's depth target: "deep" or "shallow"
+sills = ["Lombok", "Mona", "Windward", "Florida", "Otranto", "Makassar (Labani)", "Mindoro", "Bonifacio",
+         "Belle Isle", "Bab el Mandeb", "Hormuz"]   # strait sills on the levels (meshom.cappetal.straits.sill)
+
+[depth]
+levels = "core2"                            # FESOM3 levels (meshom.bathymetry.levels)
+# boxes [lon_min, lon_max, lat_min, lat_max] the coastal depth smoothing leaves out
+[[depth.coast_smooth_keep]]
+name = "Tsugaru"
+box = [139.6, 141.9, 40.9, 42.0]
+
+[[depth.coast_smooth_keep]]
+name = "Sunda"
+box = [105.0, 106.5, -6.9, -5.4]
